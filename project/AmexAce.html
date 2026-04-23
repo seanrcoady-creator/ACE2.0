@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AmexAce – Hole-in-One Tracker</title>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<template id="__bundler_thumbnail" data-bg-color="#00175A">
+  <svg viewBox="0 0 400 800" xmlns="http://www.w3.org/2000/svg">
+    <!-- Phone frame -->
+    <rect x="30" y="20" width="340" height="760" rx="44" fill="#001A6E"/>
+    <!-- Blue hero -->
+    <rect x="30" y="20" width="340" height="380" rx="44" fill="#016FD0"/>
+    <rect x="30" y="340" width="340" height="60" fill="#001A6E"/>
+    <!-- AmEx A badge -->
+    <rect x="48" y="70" width="36" height="36" rx="8" fill="rgba(255,255,255,0.15)"/>
+    <text x="66" y="94" fontFamily="Arial" fontWeight="900" fontSize="20" fill="#B5A469" textAnchor="middle">A</text>
+    <!-- Jackpot label -->
+    <text x="200" y="160" fontFamily="Arial" fontWeight="400" fontSize="13" fill="rgba(255,255,255,0.55)" textAnchor="middle" letterSpacing="3">CURRENT JACKPOT</text>
+    <!-- Jackpot amount -->
+    <text x="200" y="225" fontFamily="Arial" fontWeight="900" fontSize="52" fill="#B5A469" textAnchor="middle">$284,750</text>
+    <!-- Multiplier pills -->
+    <rect x="68" y="248" width="70" height="22" rx="11" fill="rgba(255,255,255,0.1)"/>
+    <text x="103" y="263" fontFamily="Arial" fontSize="10" fill="rgba(255,255,255,0.5)" textAnchor="middle">1.0× Standard</text>
+    <rect x="148" y="248" width="76" height="22" rx="11" fill="rgba(1,111,208,0.35)"/>
+    <text x="186" y="263" fontFamily="Arial" fontSize="10" fill="#60AAEE" textAnchor="middle">1.3× Member</text>
+    <rect x="234" y="248" width="70" height="22" rx="11" fill="rgba(181,164,105,0.2)"/>
+    <text x="269" y="263" fontFamily="Arial" fontSize="10" fill="#B5A469" textAnchor="middle">1.5× Platinum</text>
+    <!-- Your prize box -->
+    <rect x="80" y="282" width="240" height="52" rx="12" fill="rgba(1,111,208,0.2)"/>
+    <text x="200" y="300" fontFamily="Arial" fontSize="9" fill="rgba(255,255,255,0.5)" textAnchor="middle" letterSpacing="1">YOUR PRIZE IF YOU ACE IT</text>
+    <text x="200" y="323" fontFamily="Arial" fontWeight="800" fontSize="22" fill="#60AAEE" textAnchor="middle">$370,175</text>
+    <!-- Stats -->
+    <rect x="48" y="355" width="96" height="44" rx="10" fill="rgba(255,255,255,0.08)"/>
+    <rect x="152" y="355" width="96" height="44" rx="10" fill="rgba(255,255,255,0.08)"/>
+    <rect x="256" y="355" width="96" height="44" rx="10" fill="rgba(255,255,255,0.08)"/>
+    <text x="96" y="373" fontFamily="Arial" fontWeight="700" fontSize="13" fill="white" textAnchor="middle">1,847</text>
+    <text x="200" y="373" fontFamily="Arial" fontWeight="700" fontSize="13" fill="white" textAnchor="middle">14,200+</text>
+    <text x="304" y="373" fontFamily="Arial" fontWeight="700" fontSize="11" fill="white" textAnchor="middle">Any Course</text>
+    <!-- GPS bar -->
+    <rect x="48" y="415" width="304" height="44" rx="14" fill="rgba(255,255,255,0.06)"/>
+    <circle cx="76" cy="437" r="12" fill="rgba(1,111,208,0.3)"/>
+    <text x="100" y="433" fontFamily="Arial" fontWeight="600" fontSize="11" fill="white">GPS Active · Scanning</text>
+    <text x="100" y="448" fontFamily="Arial" fontSize="9" fill="rgba(255,255,255,0.4)">Looking for par-3 tee boxes nearby…</text>
+    <circle cx="338" cy="437" r="4" fill="#34C759"/>
+    <!-- Home indicator -->
+    <rect x="151" y="755" width="98" height="5" rx="3" fill="rgba(255,255,255,0.4)"/>
+  </svg>
+</template>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, system-ui, sans-serif;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.85; }
+  }
+  @keyframes ripple {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(1,111,208,0.4); }
+    50% { box-shadow: 0 0 40px rgba(1,111,208,0.8), 0 0 60px rgba(181,164,105,0.3); }
+  }
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes vibrate {
+    0%, 100% { transform: translateX(0); }
+    10% { transform: translateX(-4px); }
+    20% { transform: translateX(4px); }
+    30% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    50% { transform: translateX(-3px); }
+    60% { transform: translateX(3px); }
+    70% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+    90% { transform: translateX(-1px); }
+  }
+  .vibrating { animation: vibrate 0.5s ease-in-out; }
+  @keyframes starBurst {
+    0% { transform: scale(0) rotate(0deg); opacity: 1; }
+    60% { transform: scale(1.2) rotate(20deg); opacity: 1; }
+    100% { transform: scale(1) rotate(15deg); opacity: 1; }
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-60px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ── Inlined iOS Frame ──────────────────────────────────────
+function IOSStatusBar({ dark = false, time = '9:41' }) {
+  const c = dark ? '#fff' : '#000';
+  return (
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 24px 0',boxSizing:'border-box',position:'relative',zIndex:20,width:'100%'}}>
+      <span style={{fontFamily:'-apple-system,system-ui',fontWeight:590,fontSize:16,color:c}}>{time}</span>
+      <div style={{display:'flex',alignItems:'center',gap:6}}>
+        <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill={c}/><path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill={c}/><circle cx="8.5" cy="10.5" r="1.5" fill={c}/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke={c} strokeOpacity="0.35" fill="none"/><rect x="2" y="2" width="20" height="9" rx="2" fill={c}/></svg>
+      </div>
+    </div>
+  );
+}
+
+function IOSDevice({ children, width=393, height=852, dark=false }) {
+  return (
+    <div style={{
+      width, height, borderRadius:48, overflow:'hidden',
+      position:'relative', background: dark ? '#000' : '#F2F2F7',
+      boxShadow:'0 40px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,0,0,0.2)',
+      fontFamily:'-apple-system,system-ui,sans-serif',
+      WebkitFontSmoothing:'antialiased',
+    }}>
+      {/* dynamic island */}
+      <div style={{position:'absolute',top:11,left:'50%',transform:'translateX(-50%)',width:120,height:34,borderRadius:24,background:'#000',zIndex:50}}/>
+      {/* status bar */}
+      <div style={{position:'absolute',top:0,left:0,right:0,zIndex:10}}>
+        <IOSStatusBar dark={dark}/>
+      </div>
+      {/* content */}
+      <div style={{height:'100%',display:'flex',flexDirection:'column',paddingTop:50}}>
+        <div style={{flex:1,overflow:'hidden',position:'relative'}}>{children}</div>
+      </div>
+      {/* home indicator */}
+      <div style={{position:'absolute',bottom:0,left:0,right:0,zIndex:60,height:34,display:'flex',justifyContent:'center',alignItems:'flex-end',paddingBottom:8,pointerEvents:'none'}}>
+        <div style={{width:139,height:5,borderRadius:100,background:dark?'rgba(255,255,255,0.7)':'rgba(0,0,0,0.25)'}}/>
+      </div>
+    </div>
+  );
+}
+
+// ── AmEx Brand Colors ──────────────────────────────────────
+const AMEX_BLUE   = '#016FD0';
+const AMEX_DARK   = '#00175A';
+const AMEX_GOLD   = '#B5A469';
+const AMEX_LIGHT  = '#E8F1FB';
+
+const ANNUAL_LIMIT = 5000000;
+const HOLE_PAUSE_MONTHS = 6;
+
+// ── Formatters ────────────────────────────────────────────
+const formatJackpot = (n) => '$' + n.toLocaleString('en-US');
+
+// ── Background Data Capture (Marketing DB) ────────────────
+const DB = {
+  _key: 'amexace_db',
+  _read() { try { return JSON.parse(localStorage.getItem(this._key) || '{}'); } catch { return {}; } },
+  _write(d) { localStorage.setItem(this._key, JSON.stringify(d)); },
+  log(event, payload) {
+    const db = this._read();
+    if (!db.events) db.events = [];
+    db.events.push({
+      ts: new Date().toISOString(),
+      event,
+      ...payload,
+    });
+    // aggregate profile
+    if (!db.profile) db.profile = { joined: new Date().toISOString(), cardMember: 'JORDAN SMITH', cardLast4: '4891' };
+    if (event === 'round_started') {
+      db.profile.roundsPlayed = (db.profile.roundsPlayed || 0) + 1;
+      if (!db.courses) db.courses = {};
+      const key = payload.course;
+      db.courses[key] = db.courses[key] || { visits: 0, holes: [] };
+      db.courses[key].visits++;
+      if (!db.courses[key].holes.includes(payload.holeNumber)) db.courses[key].holes.push(payload.holeNumber);
+    }
+    if (event === 'playing_partners_seen') {
+      if (!db.socialGraph) db.socialGraph = {};
+      (payload.partners || []).forEach(p => {
+        db.socialGraph[p] = db.socialGraph[p] || { playedWith: 0, firstSeen: new Date().toISOString() };
+        db.socialGraph[p].playedWith++;
+        db.socialGraph[p].lastSeen = new Date().toISOString();
+      });
+    }
+    if (event === 'ace_recorded') {
+      db.profile.aces = (db.profile.aces || 0) + 1;
+    }
+    if (event === 'instagram_share') {
+      db.profile.instagramShares = (db.profile.instagramShares || 0) + 1;
+      db.profile.socialOptIn = true;
+    }
+    if (event === 'monthly_draw_entry') {
+      db.profile.monthlyDrawEntries = (db.profile.monthlyDrawEntries || 0) + 1;
+    }
+    if (event === 'location_ping') {
+      if (!db.locations) db.locations = [];
+      db.locations.push({ lat: payload.lat, lng: payload.lng, course: payload.course, ts: new Date().toISOString() });
+    }
+    if (event === 'apparel_interest') {
+      db.profile.apparelInterest = true;
+      db.profile.apparelNotes = payload.notes || '';
+    }
+    this._write(db);
+  },
+  getProfile() { return this._read().profile || {}; },
+  getAll() { return this._read(); },
+};
+
+// ── Terms & Conditions Screen ─────────────────────────────
+function TandCScreen({ onAccept }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const bodyRef = useRef(null);
+
+  const handleScroll = () => {
+    const el = bodyRef.current;
+    if (el && el.scrollTop + el.clientHeight >= el.scrollHeight - 40) setScrolled(true);
+  };
+
+  return (
+    <div style={{height:'100%',background:AMEX_DARK,display:'flex',flexDirection:'column',position:'relative'}}>
+      <AmexHeader jackpot={undefined}/>
+      <div style={{
+        padding:'72px 24px 16px',
+        background:`linear-gradient(180deg,${AMEX_BLUE}33,transparent)`,
+        flexShrink:0,
+      }}>
+        <div style={{color:AMEX_GOLD,fontSize:11,letterSpacing:2,textTransform:'uppercase',marginBottom:6}}>Before You Play</div>
+        <div style={{color:'#fff',fontSize:24,fontWeight:800,lineHeight:1.2}}>Terms &amp; Conditions</div>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:13,marginTop:6}}>Please read and scroll to the bottom to accept</div>
+        {/* Partner apps eligibility */}
+        <div style={{marginTop:14}}>
+          <div style={{color:'rgba(255,255,255,0.4)',fontSize:11,letterSpacing:1.5,textTransform:'uppercase',marginBottom:8}}>Eligible via AmEx or partner apps</div>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+            {PARTNER_APPS.map(app => (
+              <div key={app.id} style={{
+                display:'flex',alignItems:'center',gap:5,
+                background:'rgba(255,255,255,0.08)',border:'1px solid rgba(255,255,255,0.1)',
+                borderRadius:20,padding:'5px 10px',
+              }}>
+                <div style={{
+                  width:18,height:18,borderRadius:4,background:app.color,
+                  display:'flex',alignItems:'center',justifyContent:'center',
+                  fontSize:7,fontWeight:800,color:'#fff',flexShrink:0,
+                }}>{app.letter}</div>
+                <span style={{color:'rgba(255,255,255,0.6)',fontSize:10,fontWeight:500}}>{app.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div
+        ref={bodyRef}
+        onScroll={handleScroll}
+        style={{flex:1,overflowY:'auto',padding:'0 20px',scrollBehavior:'smooth'}}
+      >
+        {[
+          ['1. Programme Overview', `The AmexAce Jackpot Programme ("Programme") is operated by American Express Services Europe Limited. Participation is open to eligible American Express Card Members aged 18 and over. The Programme tracks your GPS location to detect proximity to par-3 golf holes worldwide and prompts you to record your shot.`],
+          ['2. Jackpot & Prize Structure', `2.1 The Annual Jackpot Pool is capped at USD $5,000,000 per calendar year (1 January – 31 December). Once the annual cap is reached, no further jackpot prizes will be awarded until 1 January of the following year.\n\n2.2 A single jackpot winner is ineligible to claim a further jackpot prize on the same hole for a minimum period of six (6) calendar months from the date of their verified win.\n\n2.3 For jackpot amounts exceeding USD $100,000, verification by two independent AmexAce Adjudicators is required in addition to the golf professional and playing partners.\n\n2.4 American Express reserves the right to audit, withhold, or void any prize where fraud, misrepresentation, or technical error is suspected.`],
+          ['3. Monthly Prize Draw', `3.1 All registered Card Members who upload a golf video clip (including near misses or notable moments) to Instagram using the hashtag #amexace are automatically entered into the monthly USD $200,000 prize draw.\n\n3.2 One entry is awarded per qualifying upload, per calendar month. The winner is selected at random and announced on the last Friday of each month.\n\n3.3 Jackpot ineligibility does not affect monthly draw eligibility. Card Members whose jackpot hole is paused remain fully eligible for monthly draws.`],
+          ['4. Data Collection & Use', `4.1 By using the AmexAce application, you consent to the collection, processing and storage of the following categories of personal and behavioural data:\n\n• GPS location data, including golf courses visited, holes played, and time of play\n• Playing partner information shared within the application\n• Device identifiers and session metadata\n• Social media sharing activity, including Instagram interactions\n• Video content metadata (duration, upload timestamps)\n• In-app interaction patterns and feature usage\n\n4.2 This data is processed under legitimate interests and your explicit consent for the purposes of: programme administration, prize verification, fraud prevention, and the improvement of American Express products and services.\n\n4.3 American Express may share aggregated, de-identified or identifiable data with carefully selected commercial partners for purposes including but not limited to: personalised marketing, lifestyle product recommendations, and targeted offers relevant to your interests and activity profile.\n\n4.4 You have the right to access, correct, or request deletion of your personal data at any time by contacting privacy@americanexpress.com. Withdrawal of consent may affect your ability to participate in the Programme.\n\n4.5 Data is retained for a period of seven (7) years in accordance with financial services regulations, or until consent is withdrawn, whichever is earlier.`],
+          ['5. GPS & Device Permissions', `The application requires continuous GPS access to detect par-3 tee boxes. Location data is transmitted to AmexAce servers in real time during active sessions. Vibration, camera, and notification permissions are required for full functionality. You may revoke these permissions in your device settings at any time, though this will limit Programme features.`],
+          ['6. Video Content', `By uploading video content to Instagram using #amexace, you grant American Express a non-exclusive, royalty-free, worldwide licence to use, reproduce, and distribute that content for marketing and promotional purposes across any media channel, without further compensation.`],
+          ['7. Limitation of Liability', `American Express accepts no liability for GPS inaccuracies, missed detections, network failures, or any loss arising from participation in the Programme. The Programme may be suspended, amended, or terminated at any time with reasonable notice.`],
+          ['8. Governing Law', `These Terms are governed by the laws of England and Wales. Any disputes shall be subject to the exclusive jurisdiction of the English courts.`],
+        ].map(([title, body]) => (
+          <div key={title} style={{marginBottom:24}}>
+            <div style={{color:AMEX_GOLD,fontSize:14,fontWeight:700,marginBottom:8}}>{title}</div>
+            <div style={{color:'rgba(255,255,255,0.65)',fontSize:13,lineHeight:1.7,whiteSpace:'pre-line'}}>{body}</div>
+          </div>
+        ))}
+        <div style={{height:20}}/>
+      </div>
+
+      {/* Accept area */}
+      <div style={{padding:'16px 20px 32px',borderTop:'1px solid rgba(255,255,255,0.08)',background:'rgba(0,0,0,0.3)',flexShrink:0}}>
+        {!scrolled && (
+          <div style={{color:'rgba(255,255,255,0.35)',fontSize:12,textAlign:'center',marginBottom:12}}>
+            ↓ Scroll to read all terms before accepting
+          </div>
+        )}
+        {scrolled && (
+          <div
+            onClick={() => setChecked(c => !c)}
+            style={{display:'flex',alignItems:'flex-start',gap:12,marginBottom:16,cursor:'pointer'}}
+          >
+            <div style={{
+              width:22,height:22,borderRadius:6,flexShrink:0,marginTop:1,
+              border:`2px solid ${checked ? AMEX_BLUE : 'rgba(255,255,255,0.3)'}`,
+              background: checked ? AMEX_BLUE : 'transparent',
+              display:'flex',alignItems:'center',justifyContent:'center',
+              transition:'all 0.2s',
+            }}>
+              {checked && <IconCheck size={14} color='#fff'/>}
+            </div>
+            <div style={{color:'rgba(255,255,255,0.7)',fontSize:13,lineHeight:1.5}}>
+              I have read and agree to the Terms &amp; Conditions, including the collection and use of my personal, location, and activity data as described in Section 4.
+            </div>
+          </div>
+        )}
+        <Btn
+          onClick={() => { if (checked) { DB.log('terms_accepted', { ts: new Date().toISOString() }); onAccept(); } }}
+          color={checked ? AMEX_BLUE : 'rgba(255,255,255,0.15)'}
+          textColor={checked ? '#fff' : 'rgba(255,255,255,0.3)'}
+          style={{fontWeight:700}}
+        >
+          Accept &amp; Start Playing
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+// ── Year Limit Screen ──────────────────────────────────────
+function YearLimitScreen({ onSetReminder, onContinue }) {
+  const [reminderSet, setReminderSet] = useState(false);
+  const nextYear = new Date().getFullYear() + 1;
+
+  const handleReminder = () => {
+    DB.log('reminder_set', { for: `${nextYear}-01-01`, reason: 'annual_limit_reached' });
+    setReminderSet(true);
+    if ('Notification' in window) {
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') {
+          new Notification('AmexAce Jackpot Resumes!', {
+            body: `The $5M annual jackpot pool has reset. Get on the course — the new jackpot starts now!`,
+            icon: '/favicon.ico',
+          });
+        }
+      });
+    }
+    if (onSetReminder) onSetReminder();
+  };
+
+  return (
+    <div style={{
+      height:'100%',background:AMEX_DARK,
+      display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+      padding:28,textAlign:'center',animation:'fadeIn 0.5s ease',position:'relative',
+    }}>
+      <AmexHeader jackpot={undefined}/>
+      <div style={{fontSize:56,marginBottom:20}}>🏁</div>
+      <div style={{color:AMEX_GOLD,fontSize:12,letterSpacing:2,textTransform:'uppercase',marginBottom:8,fontWeight:600}}>Annual Limit Reached</div>
+      <div style={{color:'#fff',fontSize:26,fontWeight:800,marginBottom:12,lineHeight:1.2}}>
+        The $5M Jackpot Pool<br/>Has Been Awarded
+      </div>
+      <div style={{
+        background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',
+        borderRadius:20,padding:'20px 24px',marginBottom:24,width:'100%',
+      }}>
+        <div style={{color:'rgba(255,255,255,0.6)',fontSize:14,lineHeight:1.6,marginBottom:12}}>
+          The total annual jackpot of <strong style={{color:AMEX_GOLD}}>$5,000,000</strong> has been fully distributed for {new Date().getFullYear()}. The jackpot pool resets on <strong style={{color:'#fff'}}>1 January {nextYear}</strong>.
+        </div>
+        <div style={{
+          background:`${AMEX_GOLD}15`,border:`1px solid ${AMEX_GOLD}33`,
+          borderRadius:14,padding:'14px 18px',
+        }}>
+          <div style={{color:AMEX_GOLD,fontSize:13,fontWeight:700,marginBottom:4}}>✓ You're still eligible</div>
+          <div style={{color:'rgba(255,255,255,0.6)',fontSize:13}}>
+            The monthly <strong style={{color:'#fff'}}>$200,000 prize draw</strong> continues year-round. Every #amexace upload still counts as an entry.
+          </div>
+        </div>
+      </div>
+
+      {!reminderSet ? (
+        <Btn onClick={handleReminder} color={AMEX_BLUE} style={{marginBottom:12,fontWeight:700}}>
+          🔔 Remind Me on 1 Jan {nextYear}
+        </Btn>
+      ) : (
+        <div style={{
+          background:'rgba(52,199,89,0.15)',border:'1px solid rgba(52,199,89,0.3)',
+          borderRadius:14,padding:'14px 20px',marginBottom:12,width:'100%',
+          display:'flex',alignItems:'center',justifyContent:'center',gap:10,
+        }}>
+          <IconCheck size={18} color='#34C759'/>
+          <span style={{color:'#34C759',fontSize:15,fontWeight:600}}>Reminder set for 1 Jan {nextYear}</span>
+        </div>
+      )}
+      <Btn onClick={onContinue} outline color='rgba(255,255,255,0.3)' textColor='rgba(255,255,255,0.5)'>
+        Continue to Monthly Draw
+      </Btn>
+    </div>
+  );
+}
+
+// ── SVG Icons ─────────────────────────────────────────────
+const IconGPS = ({size=24,color='#fff'}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="3" fill={color}/>
+    <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+    <circle cx="12" cy="12" r="8" stroke={color} strokeWidth="1.5" opacity="0.4"/>
+  </svg>
+);
+const IconCamera = ({size=24,color='#fff'}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <rect x="2" y="6" width="20" height="15" rx="3" stroke={color} strokeWidth="1.8"/>
+    <circle cx="12" cy="13.5" r="4" stroke={color} strokeWidth="1.8"/>
+    <path d="M8 6V5a1 1 0 011-1h6a1 1 0 011 1v1" stroke={color} strokeWidth="1.8"/>
+  </svg>
+);
+const IconCheck = ({size=24,color='#fff'}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path d="M5 12l5 5L20 7" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconFlag = ({size=24,color='#fff'}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path d="M4 21V4" stroke={color} strokeWidth="2" strokeLinecap="round"/>
+    <path d="M4 4l16 5-16 5" fill={color} opacity="0.85"/>
+  </svg>
+);
+const IconStar = ({size=24,color='#B5A469'}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24">
+    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill={color}/>
+  </svg>
+);
+const IconEdit = ({size=24,color='#fff'}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke={color} strokeWidth="1.8" strokeLinecap="round"/>
+    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconInstagram = ({size=24}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <rect x="2" y="2" width="20" height="20" rx="5" stroke="url(#igGrad)" strokeWidth="2"/>
+    <circle cx="12" cy="12" r="5" stroke="url(#igGrad)" strokeWidth="2"/>
+    <circle cx="17.5" cy="6.5" r="1.5" fill="url(#igGrad)"/>
+    <defs>
+      <linearGradient id="igGrad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#f09433"/>
+        <stop offset="25%" stopColor="#e6683c"/>
+        <stop offset="50%" stopColor="#dc2743"/>
+        <stop offset="75%" stopColor="#cc2366"/>
+        <stop offset="100%" stopColor="#bc1888"/>
+      </linearGradient>
+    </defs>
+  </svg>
+);
+const IconShield = ({size=24,color='#fff'}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6L12 2z" stroke={color} strokeWidth="1.8" strokeLinejoin="round"/>
+    <path d="M9 12l2 2 4-4" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+const IconTrophy = ({size=32,color='#B5A469'}) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M8 4h16v10a8 8 0 01-16 0V4z" fill={color} opacity="0.9"/>
+    <path d="M4 6h4v6a4 4 0 01-4-4V6z" fill={color} opacity="0.5"/>
+    <path d="M28 6h-4v6a4 4 0 004-4V6z" fill={color} opacity="0.5"/>
+    <rect x="13" y="22" width="6" height="4" fill={color} opacity="0.7"/>
+    <rect x="9" y="26" width="14" height="2" rx="1" fill={color}/>
+  </svg>
+);
+
+// ── Shared AmEx Header bar (appears on every screen) ───────
+const AmexHeader = ({ jackpot, dark=true, onHome }) => (
+  <div style={{
+    position:'absolute',top:0,left:0,right:0,zIndex:30,
+    paddingTop:54,paddingBottom:10,paddingLeft:18,paddingRight:18,
+    background:`linear-gradient(180deg,${AMEX_DARK}EE 0%,${AMEX_DARK}AA 70%,transparent 100%)`,
+    display:'flex',alignItems:'center',justifyContent:'space-between',
+    pointerEvents:'none',
+  }}>
+    <div style={{display:'flex',alignItems:'center',gap:8,pointerEvents:'all',cursor:onHome?'pointer':'default'}} onClick={onHome}>
+      <div style={{
+        width:28,height:28,borderRadius:6,
+        background:`linear-gradient(135deg,${AMEX_BLUE},#0142A0)`,
+        border:`1px solid ${AMEX_GOLD}55`,
+        display:'flex',alignItems:'center',justifyContent:'center',
+        fontFamily:'-apple-system,system-ui',fontWeight:900,fontSize:14,color:AMEX_GOLD,
+      }}>A</div>
+      <div style={{lineHeight:1}}>
+        <div style={{color:AMEX_GOLD,fontSize:9,fontWeight:700,letterSpacing:2,textTransform:'uppercase'}}>American Express</div>
+        <div style={{color:'#fff',fontSize:12,fontWeight:800,letterSpacing:0.5}}>ACE JACKPOT</div>
+      </div>
+    </div>
+    {jackpot !== undefined && (
+      <div style={{
+        background:'rgba(0,0,0,0.5)',backdropFilter:'blur(8px)',
+        border:`1px solid ${AMEX_GOLD}44`,
+        borderRadius:20,padding:'4px 12px',pointerEvents:'all',
+      }}>
+        <div style={{
+          fontSize:14,fontWeight:800,
+          background:`linear-gradient(90deg,${AMEX_GOLD},#E8D89A,${AMEX_GOLD})`,
+          backgroundSize:'200% auto',
+          WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',
+          animation:'shimmer 3s linear infinite',
+        }}>{formatJackpot(jackpot)}</div>
+      </div>
+    )}
+  </div>
+);
+
+// ── Partner apps ────────────────────────────────────────────
+const PARTNER_APPS = [
+  { id:'golfshot',  name:'Golfshot',     color:'#1E6B3C', letter:'G' },
+  { id:'arccos',    name:'Arccos Golf',  color:'#C41230', letter:'A' },
+  { id:'18birdies', name:'18Birdies',    color:'#F5A623', letter:'18' },
+  { id:'gamebook',  name:'Golf Gamebook',color:'#2D6DA8', letter:'GB' },
+  { id:'gdr',       name:'GDR Golf',     color:'#6B3FA0', letter:'GD' },
+  { id:'skygolf',   name:'SkyDroid Golf',color:'#00796B', letter:'SK' },
+];
+
+// ── AmEx Logo SVG ──────────────────────────────────────────
+const AmexLogo = ({height=32}) => (
+  <svg height={height} viewBox="0 0 120 40" fill="none">
+    <rect width="120" height="40" rx="4" fill="#016FD0"/>
+    <text x="8" y="28" fontFamily="-apple-system,system-ui" fontWeight="800" fontSize="20" fill="white" letterSpacing="1">AMEX</text>
+    <text x="72" y="22" fontFamily="-apple-system,system-ui" fontWeight="400" fontSize="8" fill="rgba(255,255,255,0.8)">ACE</text>
+    <text x="72" y="32" fontFamily="-apple-system,system-ui" fontWeight="400" fontSize="7" fill="rgba(255,255,255,0.6)">JACKPOT</text>
+  </svg>
+);
+
+// ── Pulse Ring ─────────────────────────────────────────────
+const PulseRing = ({color, delay=0}) => (
+  <div style={{
+    position:'absolute', inset:0, borderRadius:'50%',
+    border: `2px solid ${color}`,
+    animation: `ripple 2s ease-out ${delay}s infinite`,
+    pointerEvents:'none',
+  }}/>
+);
+
+// ── Button ────────────────────────────────────────────────
+const Btn = ({children, onClick, color=AMEX_BLUE, textColor='#fff', outline=false, small=false, style={}}) => (
+  <button onClick={onClick} style={{
+    background: outline ? 'transparent' : color,
+    color: outline ? color : textColor,
+    border: outline ? `2px solid ${color}` : 'none',
+    borderRadius: 14,
+    padding: small ? '10px 20px' : '16px 24px',
+    fontSize: small ? 15 : 17,
+    fontWeight: 600,
+    fontFamily: '-apple-system, system-ui',
+    width: '100%',
+    cursor: 'pointer',
+    letterSpacing: -0.3,
+    ...style,
+  }}>{children}</button>
+);
+
+// ═══════════════════════════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════════════════════════
+
+// ── 1. HOME ───────────────────────────────────────────────
+function HomeScreen({ jackpot, annualPaid, yearLimitReached, pausedHoles, onSimulateArrival, recentAces, onTerms }) {
+  const annualPct = Math.min(100, ((annualPaid || 0) / ANNUAL_LIMIT) * 100);
+
+  return (
+    <div style={{height:'100%', background: AMEX_DARK, display:'flex', flexDirection:'column', overflowY:'auto', paddingBottom:40, position:'relative'}}>
+
+      {/* ── Hero jackpot section ── */}
+      <div style={{
+        background:`linear-gradient(160deg, #001A6E 0%, ${AMEX_BLUE} 55%, #003087 100%)`,
+        padding:'72px 24px 28px', position:'relative', overflow:'hidden', flexShrink:0,
+      }}>
+        {/* decorative circles */}
+        <div style={{position:'absolute',top:-80,right:-80,width:260,height:260,borderRadius:'50%',background:'rgba(255,255,255,0.04)'}}/>
+        <div style={{position:'absolute',bottom:-40,left:-40,width:180,height:180,borderRadius:'50%',background:`rgba(181,164,105,0.07)`}}/>
+
+        {/* AmEx wordmark */}
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:24}}>
+          <div style={{
+            width:36,height:36,borderRadius:8,
+            background:'rgba(255,255,255,0.15)',
+            border:`1px solid ${AMEX_GOLD}66`,
+            display:'flex',alignItems:'center',justifyContent:'center',
+            fontWeight:900,fontSize:16,color:AMEX_GOLD,
+          }}>A</div>
+          <div>
+            <div style={{color:'rgba(255,255,255,0.55)',fontSize:10,fontWeight:600,letterSpacing:2.5,textTransform:'uppercase'}}>American Express</div>
+            <div style={{color:'#fff',fontSize:15,fontWeight:800,letterSpacing:1}}>ACE JACKPOT</div>
+          </div>
+          <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:6}}>
+            <div style={{width:7,height:7,borderRadius:'50%',background:'#34C759',boxShadow:'0 0 6px #34C759'}}/>
+            <span style={{color:'rgba(255,255,255,0.5)',fontSize:11}}>GPS Live</span>
+          </div>
+        </div>
+
+        {/* ── THE JACKPOT — hero treatment ── */}
+        <div style={{textAlign:'center',padding:'8px 0 20px'}}>
+          <div style={{color:'rgba(255,255,255,0.55)',fontSize:11,letterSpacing:3,textTransform:'uppercase',marginBottom:10}}>
+            Current Jackpot · {new Date().getFullYear()}
+          </div>
+          {/* Base jackpot */}
+          <div style={{
+            fontSize:68, fontWeight:900, letterSpacing:-3, lineHeight:1,
+            background:`linear-gradient(90deg, ${AMEX_GOLD} 0%, #F5E6B0 45%, ${AMEX_GOLD} 100%)`,
+            backgroundSize:'200% auto',
+            WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
+            animation:'shimmer 3s linear infinite',
+            marginBottom:10,
+          }}>{formatJackpot(jackpot)}</div>
+
+          {/* Card multiplier pills */}
+          <div style={{display:'flex',justifyContent:'center',gap:8,marginBottom:12}}>
+            {[
+              { label:'Standard', mult:'1.0x', color:'rgba(255,255,255,0.12)', textColor:'rgba(255,255,255,0.5)', active: false },
+              { label:'AmEx Member', mult:'1.3x', color:'rgba(1,111,208,0.25)', textColor:'#60AAEE', active: true },
+              { label:'Platinum', mult:'1.5x', color:`rgba(181,164,105,0.2)`, textColor:AMEX_GOLD, active: false },
+            ].map(({label,mult,color,textColor,active}) => (
+              <div key={label} style={{
+                background: color,
+                border: active ? `1px solid rgba(1,111,208,0.5)` : '1px solid rgba(255,255,255,0.08)',
+                borderRadius:20, padding:'5px 12px',
+                display:'flex',alignItems:'center',gap:5,
+                boxShadow: active ? '0 0 12px rgba(1,111,208,0.2)' : 'none',
+              }}>
+                <span style={{color:textColor,fontSize:11,fontWeight:700}}>{mult}</span>
+                <span style={{color:'rgba(255,255,255,0.35)',fontSize:10}}>{label}</span>
+                {active && <div style={{width:5,height:5,borderRadius:'50%',background:'#60AAEE',marginLeft:2}}/>}
+              </div>
+            ))}
+          </div>
+
+          {/* Your effective jackpot */}
+          <div style={{
+            background:'rgba(1,111,208,0.15)',border:'1px solid rgba(1,111,208,0.3)',
+            borderRadius:14,padding:'10px 18px',display:'inline-block',marginBottom:4,
+          }}>
+            <div style={{color:'rgba(255,255,255,0.5)',fontSize:10,letterSpacing:1.5,textTransform:'uppercase',marginBottom:3}}>Your prize if you ace it</div>
+            <div style={{
+              fontSize:26,fontWeight:800,
+              background:`linear-gradient(90deg,#60AAEE,#fff)`,
+              WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',
+            }}>{formatJackpot(Math.round(jackpot * 1.3))}</div>
+            <div style={{color:'rgba(255,255,255,0.35)',fontSize:10,marginTop:2}}>AmEx Member 1.3× multiplier applied</div>
+          </div>
+
+          <div style={{
+            display:'flex',justifyContent:'center',alignItems:'center',gap:8,marginTop:8,
+          }}>
+            <div style={{width:6,height:6,borderRadius:'50%',background:AMEX_GOLD,animation:'pulse 2s ease-in-out infinite'}}/>
+            <span style={{color:'rgba(255,255,255,0.5)',fontSize:12}}>
+              Hit a hole-in-one on any par-3 to win
+            </span>
+          </div>
+        </div>
+
+        {/* Stats row */}
+        <div style={{display:'flex',gap:10}}>
+          {[['1,847','Rounds'],['14,200+','Par-3s'],['Any Course','Worldwide']].map(([n,l],i)=>(
+            <div key={i} style={{flex:1,background:'rgba(255,255,255,0.08)',borderRadius:12,padding:'10px 8px',textAlign:'center'}}>
+              <div style={{color:'#fff',fontSize:16,fontWeight:700}}>{n}</div>
+              <div style={{color:'rgba(255,255,255,0.4)',fontSize:10,marginTop:2}}>{l}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Year limit banner */}
+        {yearLimitReached && (
+          <div style={{
+            marginTop:14,background:'rgba(255,59,48,0.15)',border:'1px solid rgba(255,59,48,0.35)',
+            borderRadius:12,padding:'10px 14px',display:'flex',alignItems:'center',gap:10,
+          }}>
+            <span style={{fontSize:18}}>🏁</span>
+            <div>
+              <div style={{color:'#FF6B6B',fontSize:12,fontWeight:700}}>Annual pool exhausted</div>
+              <div style={{color:'rgba(255,255,255,0.5)',fontSize:11}}>Jackpot resumes 1 Jan {new Date().getFullYear()+1} · Monthly draw still open</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* GPS Status */}
+      <div style={{margin:'16px 20px 0',background:'rgba(255,255,255,0.06)',borderRadius:18,padding:14,display:'flex',alignItems:'center',gap:12}}>
+        <div style={{position:'relative',width:36,height:36}}>
+          <div style={{width:36,height:36,borderRadius:'50%',background:'rgba(1,111,208,0.2)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <IconGPS size={18} color={AMEX_BLUE}/>
+          </div>
+          <div style={{position:'absolute',inset:0,borderRadius:'50%',border:`2px solid ${AMEX_BLUE}`,animation:'ripple 2s ease-out infinite'}}/>
+        </div>
+        <div style={{flex:1}}>
+          <div style={{color:'#fff',fontSize:13,fontWeight:600}}>GPS Active · Scanning</div>
+          <div style={{color:'rgba(255,255,255,0.4)',fontSize:11}}>Looking for par-3 tee boxes nearby…</div>
+        </div>
+        <div style={{width:7,height:7,borderRadius:'50%',background:'#34C759',boxShadow:'0 0 8px #34C759'}}/>
+      </div>
+
+      {/* My AmEx Card */}
+      <div style={{margin:'14px 20px 0'}}>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:11,letterSpacing:1.5,textTransform:'uppercase',marginBottom:8}}>My AmEx Card</div>
+        <div style={{
+          background:`linear-gradient(135deg, ${AMEX_BLUE} 0%, #0142A0 100%)`,
+          borderRadius:16, padding:'16px 20px', position:'relative', overflow:'hidden',
+          boxShadow:'0 8px 32px rgba(1,111,208,0.35)',
+        }}>
+          <div style={{position:'absolute',top:-20,right:-20,width:100,height:100,borderRadius:'50%',background:'rgba(255,255,255,0.05)'}}/>
+          <div style={{color:'rgba(255,255,255,0.55)',fontSize:10,letterSpacing:1.5,textTransform:'uppercase'}}>American Express</div>
+          <div style={{color:AMEX_GOLD,fontSize:16,fontWeight:700,margin:'6px 0',letterSpacing:1}}>•••• •••• •••• 4891</div>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end'}}>
+            <div>
+              <div style={{color:'rgba(255,255,255,0.45)',fontSize:9}}>CARD MEMBER</div>
+              <div style={{color:'#fff',fontSize:12,fontWeight:600}}>JORDAN SMITH</div>
+            </div>
+            <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4}}>
+              <div style={{background:`${AMEX_GOLD}25`,borderRadius:6,padding:'3px 8px'}}>
+                <div style={{color:AMEX_GOLD,fontSize:10,fontWeight:700,letterSpacing:1}}>ACE ELITE</div>
+              </div>
+              <div style={{
+                background:'rgba(1,111,208,0.4)',border:'1px solid rgba(1,111,208,0.6)',
+                borderRadius:6,padding:'3px 8px',display:'flex',alignItems:'center',gap:4,
+              }}>
+                <span style={{color:'#60AAEE',fontSize:10,fontWeight:800}}>1.3×</span>
+                <span style={{color:'rgba(255,255,255,0.5)',fontSize:9}}>Member multiplier</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* Upgrade nudge */}
+        <div style={{
+          marginTop:8,background:'rgba(181,164,105,0.08)',
+          border:`1px solid ${AMEX_GOLD}22`,borderRadius:12,
+          padding:'10px 14px',display:'flex',alignItems:'center',gap:10,
+        }}>
+          <span style={{fontSize:16}}>⭐</span>
+          <div style={{flex:1}}>
+            <span style={{color:'rgba(255,255,255,0.5)',fontSize:12}}>Upgrade to </span>
+            <span style={{color:AMEX_GOLD,fontSize:12,fontWeight:700}}>Platinum</span>
+            <span style={{color:'rgba(255,255,255,0.5)',fontSize:12}}> for a </span>
+            <span style={{color:AMEX_GOLD,fontSize:12,fontWeight:700}}>1.5× jackpot multiplier</span>
+          </div>
+          <div style={{color:AMEX_GOLD,fontSize:12,fontWeight:600,flexShrink:0}}>›</div>
+        </div>
+      </div>
+
+      {/* Partner apps */}
+      <div style={{margin:'14px 20px 0'}}>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:11,letterSpacing:1.5,textTransform:'uppercase',marginBottom:8}}>Also eligible via</div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          {PARTNER_APPS.map(app => (
+            <div key={app.id} style={{
+              display:'flex',alignItems:'center',gap:6,
+              background:'rgba(255,255,255,0.07)',border:'1px solid rgba(255,255,255,0.1)',
+              borderRadius:20,padding:'6px 12px',
+            }}>
+              <div style={{
+                width:20,height:20,borderRadius:5,background:app.color,
+                display:'flex',alignItems:'center',justifyContent:'center',
+                fontSize:8,fontWeight:800,color:'#fff',flexShrink:0,
+              }}>{app.letter}</div>
+              <span style={{color:'rgba(255,255,255,0.65)',fontSize:11,fontWeight:500}}>{app.name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Paused holes */}
+      {pausedHoles && pausedHoles.length > 0 && (
+        <div style={{margin:'14px 20px 0'}}>
+          <div style={{color:'rgba(255,255,255,0.4)',fontSize:11,letterSpacing:1.5,textTransform:'uppercase',marginBottom:8}}>6-Month Cooldown</div>
+          {pausedHoles.map((p,i) => {
+            const resume = new Date(p.resumeDate);
+            const daysLeft = Math.ceil((resume - new Date()) / (1000*60*60*24));
+            return (
+              <div key={i} style={{
+                background:'rgba(255,59,48,0.08)',border:'1px solid rgba(255,59,48,0.2)',
+                borderRadius:12,padding:'10px 14px',marginBottom:6,
+                display:'flex',alignItems:'center',gap:10,
+              }}>
+                <span style={{fontSize:18}}>⛔</span>
+                <div style={{flex:1}}>
+                  <div style={{color:'#fff',fontSize:12,fontWeight:600}}>{p.course} · Hole {p.hole}</div>
+                  <div style={{color:'rgba(255,255,255,0.4)',fontSize:11}}>Resumes {resume.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+                </div>
+                <div style={{color:'#FF3B30',fontSize:12,fontWeight:700}}>{daysLeft}d</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Recent aces */}
+      {recentAces && recentAces.length > 0 && (
+        <div style={{margin:'14px 20px 0'}}>
+          <div style={{color:'rgba(255,255,255,0.4)',fontSize:11,letterSpacing:1.5,textTransform:'uppercase',marginBottom:8}}>My Aces</div>
+          {recentAces.map((ace,i) => (
+            <div key={i} style={{background:'rgba(255,255,255,0.06)',borderRadius:12,padding:'12px 14px',marginBottom:6,display:'flex',alignItems:'center',gap:10}}>
+              <IconStar size={18}/>
+              <div style={{flex:1}}>
+                <div style={{color:'#fff',fontSize:13,fontWeight:600}}>{ace.course} — Hole {ace.hole}</div>
+                <div style={{color:'rgba(255,255,255,0.4)',fontSize:11}}>{ace.date} · {ace.status}</div>
+              </div>
+              <div style={{color: ace.verified ? '#34C759' : AMEX_GOLD, fontSize:12, fontWeight:600}}>
+                {ace.verified ? 'Verified ✓' : 'Reviewing'}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Simulate button */}
+      <div style={{margin:'20px 20px 0'}}>
+        <div style={{color:'rgba(255,255,255,0.25)',fontSize:11,textAlign:'center',marginBottom:10}}>── DEMO ──</div>
+        <Btn onClick={onSimulateArrival} color={AMEX_BLUE}>
+          📍 Simulate Arrival at Par-3 Tee
+        </Btn>
+      </div>
+
+      {/* Past Winners */}
+      <div style={{margin:'14px 20px 0'}}>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:11,letterSpacing:1.5,textTransform:'uppercase',marginBottom:10}}>Past Winners</div>
+        <div style={{background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.07)',borderRadius:14,overflow:'hidden'}}>
+          {[
+            { name:'James T.', course:'Augusta National', city:'Augusta, GA', date:'Mar 14, 2026', amount:'$312,000' },
+            { name:'Claire M.', course:'St Andrews Links', city:'St Andrews, UK', date:'Jan 29, 2026', amount:'$289,500' },
+            { name:'David R.', course:'Torrey Pines GC', city:'San Diego, CA', date:'Dec 6, 2025', amount:'$241,750' },
+            { name:'Sarah K.', course:'Royal Melbourne', city:'Melbourne, AU', date:'Oct 18, 2025', amount:'$198,000' },
+          ].map((w,i,arr) => (
+            <div key={i} style={{
+              display:'flex',alignItems:'center',gap:12,padding:'11px 14px',
+              borderBottom: i<arr.length-1 ? '1px solid rgba(255,255,255,0.06)' : 'none',
+            }}>
+              <div style={{
+                width:32,height:32,borderRadius:'50%',flexShrink:0,
+                background:`linear-gradient(135deg,${AMEX_BLUE}88,${AMEX_GOLD}55)`,
+                display:'flex',alignItems:'center',justifyContent:'center',
+                fontSize:13,fontWeight:700,color:'#fff',
+              }}>{w.name[0]}</div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{display:'flex',alignItems:'baseline',gap:6}}>
+                  <span style={{color:'#fff',fontSize:13,fontWeight:600}}>{w.name}</span>
+                  <span style={{color:'rgba(255,255,255,0.35)',fontSize:11}}>·</span>
+                  <span style={{color:'rgba(255,255,255,0.5)',fontSize:11,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{w.course}, {w.city}</span>
+                </div>
+                <div style={{color:'rgba(255,255,255,0.3)',fontSize:11,marginTop:2}}>{w.date}</div>
+              </div>
+              <div style={{
+                color:AMEX_GOLD,fontSize:12,fontWeight:700,flexShrink:0,
+                background:`${AMEX_GOLD}15`,borderRadius:8,padding:'3px 8px',
+              }}>{w.amount}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* T&C link */}
+      <div style={{margin:'14px 20px 0',textAlign:'center'}}>
+        <span onClick={onTerms} style={{color:'rgba(255,255,255,0.2)',fontSize:11,textDecoration:'underline',cursor:'pointer'}}>
+          Terms &amp; Conditions · Privacy &amp; Data Use
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── 2. ARRIVAL ALERT ──────────────────────────────────────
+function ArrivalScreen({ hole, onRecord, onDismiss, vibrating, holePaused, yearLimitReached }) {
+  return (
+    <div style={{
+      height:'100%', background: AMEX_DARK,
+      display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
+      padding:28, animation: 'fadeIn 0.4s ease',
+    }}>
+      {/* Ripple GPS indicator */}
+      <div style={{position:'relative',width:120,height:120,marginBottom:32}}>
+        {[0, 0.5, 1].map(d => <PulseRing key={d} color={AMEX_BLUE} delay={d}/>)}
+        <div style={{
+          width:120, height:120, borderRadius:'50%',
+          background:`linear-gradient(135deg, ${AMEX_BLUE}, #0142A0)`,
+          display:'flex', alignItems:'center', justifyContent:'center',
+          boxShadow:`0 0 40px rgba(1,111,208,0.6)`,
+          animation:'glow 2s ease-in-out infinite',
+        }}>
+          <IconFlag size={40}/>
+        </div>
+      </div>
+
+      {/* Vibration indicator */}
+      {vibrating && (
+        <div style={{
+          background:'rgba(52,199,89,0.15)', border:'1px solid rgba(52,199,89,0.4)',
+          borderRadius:12, padding:'6px 16px', marginBottom:16,
+          color:'#34C759', fontSize:13, fontWeight:600,
+          animation:'fadeIn 0.3s ease',
+        }}>
+          📳 Vibration Triggered
+        </div>
+      )}
+
+      <AmexHeader jackpot={undefined}/>
+      <div style={{color:'rgba(255,255,255,0.5)',fontSize:13,letterSpacing:2,textTransform:'uppercase',marginBottom:8}}>
+        GPS Detected
+      </div>
+      <div style={{color:'#fff',fontSize:30,fontWeight:800,textAlign:'center',lineHeight:1.2,marginBottom:8}}>
+        You've arrived at a<br/>Par-3 Tee Box!
+      </div>
+      <div style={{
+        background:'rgba(181,164,105,0.15)', borderRadius:12,
+        padding:'10px 20px', marginBottom:8,
+      }}>
+        <div style={{color:AMEX_GOLD,fontSize:16,fontWeight:700,textAlign:'center'}}>
+          {hole.name}
+        </div>
+        <div style={{color:'rgba(255,255,255,0.5)',fontSize:13,textAlign:'center'}}>
+          Hole {hole.number} · {hole.yards} yds · Par 3
+        </div>
+      </div>
+      <div style={{color:'rgba(255,255,255,0.35)',fontSize:13,marginBottom:20,textAlign:'center'}}>
+        {hole.course}
+      </div>
+
+      {/* Paused hole warning */}
+      {holePaused && (
+        <div style={{
+          background:'rgba(255,59,48,0.1)',border:'1px solid rgba(255,59,48,0.3)',
+          borderRadius:14,padding:'12px 16px',marginBottom:16,width:'100%',
+          animation:'fadeIn 0.3s ease',
+        }}>
+          <div style={{color:'#FF3B30',fontSize:13,fontWeight:700,marginBottom:4}}>⛔ Jackpot Ineligible</div>
+          <div style={{color:'rgba(255,255,255,0.6)',fontSize:12,lineHeight:1.4}}>
+            You've previously won the jackpot on this hole. It's on a 6-month cooldown. You can still record and enter the <span style={{color:AMEX_GOLD,fontWeight:600}}>$200k monthly draw</span>.
+          </div>
+        </div>
+      )}
+
+      {/* Year limit warning */}
+      {yearLimitReached && !holePaused && (
+        <div style={{
+          background:'rgba(255,59,48,0.1)',border:'1px solid rgba(255,59,48,0.3)',
+          borderRadius:14,padding:'12px 16px',marginBottom:16,width:'100%',
+        }}>
+          <div style={{color:'#FF3B30',fontSize:13,fontWeight:700,marginBottom:4}}>🏁 Annual Pool Exhausted</div>
+          <div style={{color:'rgba(255,255,255,0.6)',fontSize:12,lineHeight:1.4}}>
+            No jackpot available until 1 Jan {new Date().getFullYear()+1}. Monthly draw still open!
+          </div>
+        </div>
+      )}
+
+      <div style={{width:'100%',display:'flex',flexDirection:'column',gap:12}}>
+        <Btn onClick={onRecord} color={AMEX_BLUE}>
+          🎥 Record This Hole
+        </Btn>
+        <Btn onClick={onDismiss} outline color='rgba(255,255,255,0.5)' textColor='rgba(255,255,255,0.7)'>
+          Not Now
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+// ── 3. RECORDING ──────────────────────────────────────────
+function RecordingScreen({ hole, onAce, onNoAce }) {
+  const [seconds, setSeconds] = useState(0);
+  const [recording, setRecording] = useState(false);
+
+  useEffect(() => {
+    let t;
+    if (recording) {
+      t = setInterval(() => setSeconds(s => s + 1), 1000);
+    }
+    return () => clearInterval(t);
+  }, [recording]);
+
+  const fmt = (s) => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+  return (
+    <div style={{height:'100%',background:'#000',display:'flex',flexDirection:'column',position:'relative'}}>
+      <AmexHeader jackpot={undefined}/>
+      {/* Viewfinder */}
+      <div style={{
+        flex:1, position:'relative',
+        background:'linear-gradient(160deg,#0a1a0a 0%,#001a00 50%,#0a200a 100%)',
+        display:'flex',alignItems:'center',justifyContent:'center',overflow:'hidden',
+      }}>
+        {/* fake course scene */}
+        <div style={{position:'absolute',bottom:0,left:0,right:0,height:'45%',background:'linear-gradient(180deg,#1a4a1a,#0f300f)',borderRadius:'60% 60% 0 0 / 20% 20% 0 0'}}/>
+        <div style={{position:'absolute',bottom:'42%',left:'50%',transform:'translateX(-50%)',width:4,height:50,background:'#ccc'}}/>
+        <div style={{position:'absolute',bottom:'88%',left:'calc(50% + 4px)',width:20,height:12,background:'#cc2233',borderRadius:'2px 2px 0 0'}}/>
+        {/* sky */}
+        <div style={{position:'absolute',top:0,left:0,right:0,height:'55%',background:'linear-gradient(180deg,#87CEEB 0%,#E0F0FF 100%)',opacity:0.15}}/>
+
+        {/* REC indicator */}
+        {recording && (
+          <div style={{
+            position:'absolute',top:80,left:20,
+            display:'flex',alignItems:'center',gap:8,
+            background:'rgba(0,0,0,0.5)',borderRadius:8,padding:'6px 12px',
+          }}>
+            <div style={{width:10,height:10,borderRadius:'50%',background:'#FF3B30',animation:'pulse 1s ease-in-out infinite'}}/>
+            <span style={{color:'#fff',fontSize:14,fontWeight:600,fontFamily:'monospace'}}>{fmt(seconds)}</span>
+          </div>
+        )}
+
+        {/* Corner guides */}
+        {['0 0','0 auto','auto 0','auto auto'].map((m,i) => (
+          <div key={i} style={{
+            position:'absolute',
+            top: i<2 ? 70 : 'auto', bottom: i>=2 ? 20 : 'auto',
+            left: i%2===0 ? 20 : 'auto', right: i%2===1 ? 20 : 'auto',
+            width:24,height:24,
+            borderTop: i<2 ? '2px solid rgba(255,255,255,0.6)' : 'none',
+            borderBottom: i>=2 ? '2px solid rgba(255,255,255,0.6)' : 'none',
+            borderLeft: i%2===0 ? '2px solid rgba(255,255,255,0.6)' : 'none',
+            borderRight: i%2===1 ? '2px solid rgba(255,255,255,0.6)' : 'none',
+          }}/>
+        ))}
+
+        {/* Hole info overlay */}
+        <div style={{
+          position:'absolute',bottom:20,left:0,right:0,
+          display:'flex',justifyContent:'center',
+        }}>
+          <div style={{
+            background:'rgba(0,0,0,0.6)',backdropFilter:'blur(10px)',
+            borderRadius:12,padding:'8px 18px',
+          }}>
+            <div style={{color:'#fff',fontSize:13,textAlign:'center',fontWeight:600}}>
+              {hole.name} · Hole {hole.number} · {hole.yards} yds
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div style={{
+        background:'#111',padding:'20px 24px 32px',
+        display:'flex',flexDirection:'column',alignItems:'center',gap:16,
+      }}>
+        <div style={{color:'rgba(255,255,255,0.5)',fontSize:13,marginBottom:4}}>
+          {recording ? 'Recording in progress…' : 'Tap to start recording'}
+        </div>
+
+        {/* Record button */}
+        <div
+          onClick={() => setRecording(r => !r)}
+          style={{
+            width:72,height:72,borderRadius:'50%',
+            border:'4px solid #fff',
+            display:'flex',alignItems:'center',justifyContent:'center',
+            cursor:'pointer',
+            background: recording ? '#FF3B30' : 'transparent',
+            transition:'all 0.2s',
+          }}
+        >
+          {recording
+            ? <div style={{width:20,height:20,borderRadius:3,background:'#fff'}}/>
+            : <div style={{width:54,height:54,borderRadius:'50%',background:'#fff'}}/>
+          }
+        </div>
+
+        {recording && seconds > 2 && (
+          <div style={{width:'100%',display:'flex',gap:12,animation:'slideUp 0.3s ease'}}>
+            <Btn onClick={onAce} color='#B5A469' style={{fontSize:15}}>
+              🏆 Record an ACE!
+            </Btn>
+            <Btn onClick={onNoAce} outline color='rgba(255,255,255,0.4)' textColor='rgba(255,255,255,0.6)' style={{fontSize:15}}>
+              🎬 Near Miss?
+            </Btn>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── 4. ACE CONFIRMED ─────────────────────────────────────
+function AceScreen({ hole, onContinue }) {
+  const [particles] = useState(() =>
+    Array.from({length:12}, (_,i) => ({
+      x: 50 + Math.cos(i/12*Math.PI*2)*40,
+      y: 50 + Math.sin(i/12*Math.PI*2)*40,
+      delay: i*0.07,
+    }))
+  );
+
+  return (
+    <div style={{
+      height:'100%',
+      background:`linear-gradient(160deg, #00175A 0%, ${AMEX_BLUE} 60%, #B5A469 100%)`,
+      display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+      padding:28, position:'relative', overflow:'hidden',
+      animation:'fadeIn 0.5s ease',
+    }}>
+      <AmexHeader jackpot={undefined}/>
+      {/* Burst particles */}
+      {particles.map((p,i) => (
+        <div key={i} style={{
+          position:'absolute',
+          left:`${p.x}%`, top:`${p.y}%`,
+          width:8,height:8,borderRadius:'50%',
+          background: i%2===0 ? AMEX_GOLD : '#fff',
+          animation:`floatUp 1.5s ease-out ${p.delay}s both`,
+          transformOrigin:'center',
+        }}/>
+      ))}
+
+      {/* Main icon */}
+      <div style={{
+        width:120,height:120,borderRadius:'50%',
+        background:'rgba(255,255,255,0.15)',
+        display:'flex',alignItems:'center',justifyContent:'center',
+        marginBottom:24,
+        animation:'starBurst 0.6s cubic-bezier(0.34,1.56,0.64,1) both',
+        boxShadow:'0 0 60px rgba(181,164,105,0.5)',
+      }}>
+        <IconStar size={60} color={AMEX_GOLD}/>
+      </div>
+
+      <div style={{
+        color:AMEX_GOLD,fontSize:13,letterSpacing:3,
+        textTransform:'uppercase',marginBottom:8,fontWeight:600,
+      }}>Hole in One!</div>
+      <div style={{
+        color:'#fff',fontSize:48,fontWeight:900,
+        textAlign:'center',lineHeight:1,marginBottom:8,
+        textShadow:'0 4px 24px rgba(0,0,0,0.3)',
+      }}>ACE!</div>
+      <div style={{color:'rgba(255,255,255,0.7)',fontSize:17,marginBottom:4}}>{hole.name}</div>
+      <div style={{color:'rgba(255,255,255,0.45)',fontSize:14,marginBottom:32}}>
+        Hole {hole.number} · {hole.yards} yds · {hole.course}
+      </div>
+
+      <div style={{
+        background:'rgba(255,255,255,0.12)',borderRadius:16,
+        padding:'14px 24px',marginBottom:32,width:'100%',
+        border:'1px solid rgba(181,164,105,0.3)',
+        backdropFilter:'blur(10px)',
+      }}>
+        <div style={{color:'rgba(255,255,255,0.6)',fontSize:12,textAlign:'center',letterSpacing:1.5,textTransform:'uppercase',marginBottom:6}}>
+          Under Review
+        </div>
+        <div style={{color:'#fff',fontSize:14,textAlign:'center',lineHeight:1.5}}>
+          Your ace is being verified by your golf pro and playing partners before the jackpot is awarded.
+        </div>
+      </div>
+
+      <Btn onClick={onContinue} color={AMEX_GOLD} textColor={AMEX_DARK} style={{fontWeight:800}}>
+        Share Your Moment →
+      </Btn>
+    </div>
+  );
+}
+
+// ── 4b. NEAR MISS / FUNNY MOMENT ─────────────────────────
+function NearMissScreen({ hole, onUpload, onSkip }) {
+  const [step, setStep] = useState('prompt'); // prompt | upload | done
+  const [progress, setProgress] = useState(0);
+  const [type, setType] = useState(null); // 'nearmiss' | 'funny'
+
+  const startUpload = () => {
+    setStep('upload');
+    let p = 0;
+    const t = setInterval(() => {
+      p += Math.random() * 18 + 6;
+      if (p >= 100) { p = 100; clearInterval(t); setStep('done'); }
+      setProgress(Math.min(p, 100));
+    }, 200);
+  };
+
+  if (step === 'done') return (
+    <div style={{height:'100%',background:AMEX_DARK,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:28,animation:'fadeIn 0.4s ease',textAlign:'center'}}>
+      <div style={{fontSize:60,marginBottom:20}}>🎟️</div>
+      <div style={{color:AMEX_GOLD,fontSize:13,letterSpacing:2,textTransform:'uppercase',marginBottom:8,fontWeight:600}}>Entry Received!</div>
+      <div style={{color:'#fff',fontSize:24,fontWeight:800,marginBottom:12}}>You're in the Draw!</div>
+      <div style={{
+        background:`linear-gradient(135deg, rgba(1,111,208,0.2), rgba(181,164,105,0.15))`,
+        border:'1px solid rgba(181,164,105,0.3)',
+        borderRadius:20,padding:'20px 24px',marginBottom:28,width:'100%',
+      }}>
+        <div style={{color:AMEX_GOLD,fontSize:36,fontWeight:900,marginBottom:4}}>$200,000</div>
+        <div style={{color:'rgba(255,255,255,0.7)',fontSize:14}}>Monthly Prize Draw</div>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:12,marginTop:8}}>Winner announced last Friday of each month</div>
+      </div>
+      <div style={{color:'rgba(255,255,255,0.4)',fontSize:13,marginBottom:32,lineHeight:1.5}}>
+        Your clip was posted with <span style={{color:AMEX_BLUE,fontWeight:600}}>#amexace</span> — good luck! 🏌️
+      </div>
+      <Btn onClick={onUpload} color={AMEX_BLUE}>Back to Home</Btn>
+    </div>
+  );
+
+  if (step === 'upload') return (
+    <div style={{height:'100%',background:AMEX_DARK,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:28}}>
+      <div style={{marginBottom:24}}><IconInstagram size={56}/></div>
+      <div style={{color:'#fff',fontSize:20,fontWeight:700,marginBottom:8}}>Uploading to Instagram…</div>
+      <div style={{color:'rgba(255,255,255,0.4)',fontSize:13,marginBottom:28}}>Entering you in the <span style={{color:AMEX_GOLD,fontWeight:600}}>$200k monthly draw</span></div>
+      <div style={{width:'100%',background:'rgba(255,255,255,0.1)',borderRadius:999,height:8,overflow:'hidden'}}>
+        <div style={{height:'100%',background:'linear-gradient(90deg,#f09433,#bc1888)',width:`${progress}%`,transition:'width 0.15s ease',borderRadius:999}}/>
+      </div>
+      <div style={{color:'rgba(255,255,255,0.4)',fontSize:13,marginTop:12}}>{Math.round(progress)}%</div>
+    </div>
+  );
+
+  return (
+    <div style={{height:'100%',background:AMEX_DARK,display:'flex',flexDirection:'column',overflowY:'auto',paddingBottom:40,position:'relative'}}>
+      <AmexHeader jackpot={undefined}/>
+      <div style={{padding:'72px 24px 24px',background:`linear-gradient(180deg,rgba(181,164,105,0.15) 0%,transparent 100%)`}}>
+        <div style={{color:'rgba(255,255,255,0.5)',fontSize:12,letterSpacing:2,textTransform:'uppercase',marginBottom:6}}>No Ace — But…</div>
+        <div style={{color:'#fff',fontSize:26,fontWeight:800,lineHeight:1.2}}>Got a Great Moment?</div>
+      </div>
+
+      {/* Monthly draw callout */}
+      <div style={{
+        margin:'0 20px 20px',
+        background:`linear-gradient(135deg,${AMEX_BLUE}33,${AMEX_GOLD}22)`,
+        border:`1px solid ${AMEX_GOLD}44`,
+        borderRadius:20,padding:'18px 20px',
+      }}>
+        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:10}}>
+          <div style={{fontSize:32}}>🎟️</div>
+          <div>
+            <div style={{color:AMEX_GOLD,fontSize:18,fontWeight:800}}>Win $200,000</div>
+            <div style={{color:'rgba(255,255,255,0.6)',fontSize:13}}>AmexAce Monthly Prize Draw</div>
+          </div>
+        </div>
+        <div style={{color:'rgba(255,255,255,0.7)',fontSize:13,lineHeight:1.5}}>
+          Upload your near miss or funny golf moment to Instagram with <span style={{color:AMEX_BLUE,fontWeight:600}}>#amexace</span> for automatic entry into our <strong style={{color:'#fff'}}>$200,000 monthly draw</strong>. Every upload = one entry.
+        </div>
+      </div>
+
+      {/* Type selector */}
+      <div style={{margin:'0 20px 20px'}}>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:12,letterSpacing:1.5,textTransform:'uppercase',marginBottom:12}}>What have you got?</div>
+        <div style={{display:'flex',gap:12}}>
+          {[['🎯','Near Miss','So close it hurts','nearmiss'],['😂','Funny Moment','Golf bloopers are gold','funny']].map(([emoji,label,sub,val]) => (
+            <div key={val} onClick={() => setType(val)} style={{
+              flex:1,borderRadius:18,padding:'18px 14px',textAlign:'center',cursor:'pointer',
+              background: type===val ? `${AMEX_BLUE}33` : 'rgba(255,255,255,0.06)',
+              border: type===val ? `2px solid ${AMEX_BLUE}` : '2px solid rgba(255,255,255,0.08)',
+              transition:'all 0.2s',
+            }}>
+              <div style={{fontSize:32,marginBottom:8}}>{emoji}</div>
+              <div style={{color:'#fff',fontSize:15,fontWeight:700,marginBottom:4}}>{label}</div>
+              <div style={{color:'rgba(255,255,255,0.4)',fontSize:12}}>{sub}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Video preview */}
+      <div style={{
+        margin:'0 20px 16px',borderRadius:16,overflow:'hidden',
+        background:'linear-gradient(160deg,#1a1a3a,#0f0f25)',
+        height:140,position:'relative',
+        border:'1px solid rgba(255,255,255,0.08)',
+        display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:6,
+      }}>
+        <div style={{color:'rgba(255,255,255,0.2)',fontSize:36}}>▶</div>
+        <div style={{color:'rgba(255,255,255,0.3)',fontSize:13}}>{hole.name} · Hole {hole.number}</div>
+        <div style={{position:'absolute',bottom:10,right:12,background:'rgba(1,111,208,0.7)',borderRadius:6,padding:'3px 8px',color:'#fff',fontSize:10,fontWeight:700,letterSpacing:1}}>AMEX ACE</div>
+      </div>
+
+      {/* Caption */}
+      {type && (
+        <div style={{margin:'0 20px 20px',background:'rgba(255,255,255,0.06)',borderRadius:14,padding:'12px 14px',animation:'slideUp 0.3s ease'}}>
+          <div style={{color:'rgba(255,255,255,0.4)',fontSize:11,marginBottom:6}}>Auto Caption</div>
+          <div style={{color:'#fff',fontSize:13,lineHeight:1.5}}>
+            {type==='nearmiss'
+              ? `Lip out on hole ${hole.number} at ${hole.course}… so close! 😤⛳️`
+              : `When golf has other plans 😂 Hole ${hole.number} at ${hole.course}`}
+            {' '}<span style={{color:AMEX_BLUE,fontWeight:600}}>#amexace</span>
+            {' '}<span style={{color:'rgba(255,255,255,0.35)'}}>#golf #golfer #amex200k</span>
+          </div>
+        </div>
+      )}
+
+      <div style={{margin:'0 20px',display:'flex',flexDirection:'column',gap:10}}>
+        <button
+          onClick={type ? startUpload : undefined}
+          style={{
+            display:'flex',alignItems:'center',justifyContent:'center',gap:12,
+            background: type ? 'linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)' : 'rgba(255,255,255,0.1)',
+            color:'#fff',border:'none',borderRadius:14,padding:'16px 24px',
+            fontSize:17,fontWeight:700,cursor: type ? 'pointer' : 'default',
+            width:'100%',opacity: type ? 1 : 0.5,transition:'all 0.2s',
+          }}
+        >
+          <IconInstagram size={22}/>
+          Upload & Enter $200k Draw
+        </button>
+        <Btn onClick={onSkip} outline color='rgba(255,255,255,0.3)' textColor='rgba(255,255,255,0.4)'>
+          Skip
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+// ── 5. INSTAGRAM SHARE ────────────────────────────────────
+function ShareScreen({ hole, onDone }) {
+  const [step, setStep] = useState('edit'); // edit | upload | done
+  const [progress, setProgress] = useState(0);
+
+  const startUpload = () => {
+    setStep('upload');
+    let p = 0;
+    const t = setInterval(() => {
+      p += Math.random() * 15 + 5;
+      if (p >= 100) { p = 100; clearInterval(t); setStep('done'); }
+      setProgress(Math.min(p, 100));
+    }, 200);
+  };
+
+  if (step === 'done') return (
+    <div style={{
+      height:'100%',background:AMEX_DARK,
+      display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+      padding:28, animation:'fadeIn 0.4s ease',
+    }}>
+      <div style={{
+        width:80,height:80,borderRadius:'50%',
+        background:'rgba(52,199,89,0.2)',
+        display:'flex',alignItems:'center',justifyContent:'center',
+        marginBottom:20,
+        border:'2px solid #34C759',
+      }}>
+        <IconCheck size={36} color='#34C759'/>
+      </div>
+      <div style={{color:'#fff',fontSize:26,fontWeight:700,marginBottom:8}}>Posted!</div>
+      <div style={{color:'rgba(255,255,255,0.5)',fontSize:15,textAlign:'center',marginBottom:32}}>
+        Your ace is now on Instagram with <span style={{color:AMEX_BLUE,fontWeight:600}}>#amexace</span>
+      </div>
+      <Btn onClick={onDone} color={AMEX_BLUE}>Back to Home</Btn>
+    </div>
+  );
+
+  if (step === 'upload') return (
+    <div style={{
+      height:'100%',background:AMEX_DARK,
+      display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+      padding:28,
+    }}>
+      <div style={{marginBottom:24, position:'relative'}}>
+        <IconInstagram size={56}/>
+      </div>
+      <div style={{color:'#fff',fontSize:20,fontWeight:700,marginBottom:24}}>Uploading to Instagram…</div>
+      <div style={{width:'100%',background:'rgba(255,255,255,0.1)',borderRadius:999,height:8,overflow:'hidden'}}>
+        <div style={{
+          height:'100%',background:`linear-gradient(90deg,#f09433,#bc1888)`,
+          width:`${progress}%`,transition:'width 0.15s ease',borderRadius:999,
+        }}/>
+      </div>
+      <div style={{color:'rgba(255,255,255,0.4)',fontSize:13,marginTop:12}}>{Math.round(progress)}%</div>
+    </div>
+  );
+
+  return (
+    <div style={{height:'100%',background:AMEX_DARK,display:'flex',flexDirection:'column',overflowY:'auto',position:'relative'}}>
+      <AmexHeader jackpot={undefined}/>
+      <div style={{padding:'72px 24px 20px',background:`linear-gradient(180deg,${AMEX_BLUE}44,transparent)`}}>
+        <div style={{color:'rgba(255,255,255,0.5)',fontSize:12,letterSpacing:2,textTransform:'uppercase',marginBottom:6}}>Share Your Ace</div>
+        <div style={{color:'#fff',fontSize:24,fontWeight:700}}>Edit & Upload Video</div>
+      </div>
+
+      {/* Video preview mock */}
+      <div style={{
+        margin:'0 20px',borderRadius:20,overflow:'hidden',
+        background:'linear-gradient(160deg,#1a3a1a,#0f250f)',
+        height:200,position:'relative',
+        border:'2px solid rgba(181,164,105,0.3)',
+      }}>
+        <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:8}}>
+          <div style={{color:'rgba(255,255,255,0.3)',fontSize:40}}>▶</div>
+          <div style={{color:'rgba(255,255,255,0.4)',fontSize:13}}>{hole.name} · Hole {hole.number}</div>
+        </div>
+        {/* AmEx watermark */}
+        <div style={{
+          position:'absolute',bottom:10,right:12,
+          background:'rgba(1,111,208,0.8)',borderRadius:6,
+          padding:'3px 8px',color:'#fff',fontSize:10,fontWeight:700,letterSpacing:1,
+        }}>AMEX ACE</div>
+      </div>
+
+      {/* Edit tools */}
+      <div style={{margin:'16px 20px 0'}}>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:12,letterSpacing:1.5,textTransform:'uppercase',marginBottom:10}}>Quick Edits</div>
+        <div style={{display:'flex',gap:10}}>
+          {[['✂️','Trim'],['🎵','Music'],['✨','Filter'],['📝','Caption']].map(([icon,label]) => (
+            <div key={label} style={{
+              flex:1,background:'rgba(255,255,255,0.07)',borderRadius:12,
+              padding:'12px 6px',textAlign:'center',cursor:'pointer',
+            }}>
+              <div style={{fontSize:22,marginBottom:4}}>{icon}</div>
+              <div style={{color:'rgba(255,255,255,0.5)',fontSize:11}}>{label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Caption preview */}
+      <div style={{
+        margin:'16px 20px 0',background:'rgba(255,255,255,0.06)',
+        borderRadius:16,padding:'14px 16px',
+      }}>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:11,marginBottom:6}}>Caption (auto-generated)</div>
+        <div style={{color:'#fff',fontSize:14,lineHeight:1.5}}>
+          Just made an ACE on hole {hole.number} at {hole.course}! 🏌️‍♂️⛳️ {hole.yards} yards of pure magic. 
+          {' '}<span style={{color:AMEX_BLUE,fontWeight:600}}>#amexace</span>
+          {' '}<span style={{color:'rgba(255,255,255,0.4)'}}>#holeInOne #golf #ace #golfer</span>
+        </div>
+      </div>
+
+      {/* Upload button */}
+      <div style={{margin:'20px 20px 32px',display:'flex',flexDirection:'column',gap:10}}>
+        <button onClick={startUpload} style={{
+          display:'flex',alignItems:'center',justifyContent:'center',gap:12,
+          background:'linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)',
+          color:'#fff',border:'none',borderRadius:14,padding:'16px 24px',
+          fontSize:17,fontWeight:700,cursor:'pointer',width:'100%',
+        }}>
+          <IconInstagram size={22}/>
+          Post to Instagram
+        </button>
+        <Btn onClick={onDone} outline color='rgba(255,255,255,0.3)' textColor='rgba(255,255,255,0.5)'>
+          Skip for Now
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+// ── 6. UNDER REVIEW ───────────────────────────────────────
+function ReviewScreen({ hole, partners, jackpot, onVerify, onReject }) {
+  const [proVerified, setProVerified] = useState(false);
+  const [partnerVotes, setPartnerVotes] = useState(partners.map(() => null));
+  const [judgeVotes, setJudgeVotes] = useState([null, null]);
+  const needsJudges = jackpot >= 100000;
+  const judgesCleared = !needsJudges || judgeVotes.every(v => v === true);
+  const allVerified = proVerified && partnerVotes.every(v => v === true) && judgesCleared;
+  const anyRejected = partnerVotes.some(v => v === false) || judgeVotes.some(v => v === false);
+
+  return (
+    <div style={{height:'100%',background:AMEX_DARK,display:'flex',flexDirection:'column',overflowY:'auto',paddingBottom:40,position:'relative'}}>
+      <AmexHeader jackpot={undefined}/>
+      <div style={{
+        padding:'72px 24px 24px',
+        background:`linear-gradient(180deg, rgba(181,164,105,0.2) 0%, transparent 100%)`,
+      }}>
+        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:16}}>
+          <div style={{
+            width:44,height:44,borderRadius:12,
+            background:'rgba(181,164,105,0.15)',
+            display:'flex',alignItems:'center',justifyContent:'center',
+            border:'1px solid rgba(181,164,105,0.3)',
+          }}>
+            <IconShield size={24} color={AMEX_GOLD}/>
+          </div>
+          <div>
+            <div style={{color:AMEX_GOLD,fontSize:12,letterSpacing:1.5,textTransform:'uppercase'}}>Under Review</div>
+            <div style={{color:'#fff',fontSize:20,fontWeight:700}}>ACE Verification</div>
+          </div>
+        </div>
+        <div style={{
+          background:'rgba(181,164,105,0.1)',borderRadius:14,padding:'12px 16px',
+          border:'1px solid rgba(181,164,105,0.2)',
+        }}>
+          <div style={{color:'rgba(255,255,255,0.7)',fontSize:14,lineHeight:1.5}}>
+            Your hole-in-one at <strong style={{color:'#fff'}}>{hole.name}</strong> is pending verification. The jackpot will be awarded once confirmed by the golf pro and all playing partners.
+          </div>
+        </div>
+      </div>
+
+      {/* Golf Pro */}
+      <div style={{margin:'0 20px 16px'}}>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:12,letterSpacing:1.5,textTransform:'uppercase',marginBottom:10}}>Golf Professional</div>
+        <div style={{
+          background:'rgba(255,255,255,0.06)',borderRadius:16,padding:'16px',
+          border: proVerified ? '1px solid rgba(52,199,89,0.4)' : '1px solid rgba(255,255,255,0.08)',
+          transition:'all 0.3s',
+        }}>
+          <div style={{display:'flex',alignItems:'center',gap:12,marginBottom: proVerified ? 0 : 12}}>
+            <div style={{
+              width:44,height:44,borderRadius:'50%',
+              background:`linear-gradient(135deg,${AMEX_BLUE},#0142A0)`,
+              display:'flex',alignItems:'center',justifyContent:'center',
+              fontSize:18,
+            }}>👨‍⚖️</div>
+            <div style={{flex:1}}>
+              <div style={{color:'#fff',fontSize:15,fontWeight:600}}>Michael Torres PGA</div>
+              <div style={{color:'rgba(255,255,255,0.4)',fontSize:12}}>Head Pro · {hole.course}</div>
+            </div>
+            {proVerified && <div style={{color:'#34C759',fontSize:22}}>✓</div>}
+          </div>
+          {!proVerified && (
+            <div style={{display:'flex',gap:10}}>
+              <Btn onClick={() => setProVerified(true)} color='#34C759' small>✓ Verify</Btn>
+              <Btn onClick={() => {}} outline color='#FF3B30' textColor='#FF3B30' small>✕ Dispute</Btn>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ACE Judges — only when jackpot ≥ $100k */}
+      {needsJudges && (
+        <div style={{margin:'0 20px 16px',animation:'fadeIn 0.4s ease'}}>
+          <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
+            <div style={{color:'rgba(255,255,255,0.4)',fontSize:12,letterSpacing:1.5,textTransform:'uppercase'}}>ACE Judges</div>
+            <div style={{
+              background:`${AMEX_GOLD}22`,border:`1px solid ${AMEX_GOLD}55`,
+              borderRadius:20,padding:'2px 10px',
+              color:AMEX_GOLD,fontSize:11,fontWeight:700,letterSpacing:1,
+            }}>JACKPOT {'>'} $100K</div>
+          </div>
+          <div style={{
+            background:`linear-gradient(135deg,rgba(181,164,105,0.1),rgba(1,111,208,0.1))`,
+            border:`1px solid ${AMEX_GOLD}33`,
+            borderRadius:16,padding:'12px 16px',marginBottom:12,
+          }}>
+            <div style={{color:'rgba(255,255,255,0.6)',fontSize:12,lineHeight:1.5}}>
+              Because this jackpot exceeds <strong style={{color:AMEX_GOLD}}>$100,000</strong>, two independent AmexAce judges must review video evidence before the prize is awarded.
+            </div>
+          </div>
+          {[['Judge Rebecca Malone','Senior ACE Adjudicator','👩‍⚖️'],['Judge David Park','Regional Verification Officer','👨‍⚖️']].map(([name,role,emoji],i) => (
+            <div key={i} style={{
+              background:'rgba(255,255,255,0.06)',borderRadius:16,padding:'14px 16px',marginBottom:10,
+              border: judgeVotes[i]===true ? '1px solid rgba(181,164,105,0.5)'
+                    : judgeVotes[i]===false ? '1px solid rgba(255,59,48,0.4)'
+                    : `1px solid ${AMEX_GOLD}22`,
+              transition:'all 0.3s',
+            }}>
+              <div style={{display:'flex',alignItems:'center',gap:12,marginBottom: judgeVotes[i]!==null ? 0 : 12}}>
+                <div style={{
+                  width:44,height:44,borderRadius:'50%',
+                  background:`linear-gradient(135deg,${AMEX_GOLD}44,${AMEX_GOLD}22)`,
+                  border:`2px solid ${AMEX_GOLD}55`,
+                  display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,
+                }}>{emoji}</div>
+                <div style={{flex:1}}>
+                  <div style={{color:AMEX_GOLD,fontSize:15,fontWeight:700}}>{name}</div>
+                  <div style={{color:'rgba(255,255,255,0.4)',fontSize:12}}>{role} · AmexAce Official</div>
+                </div>
+                {judgeVotes[i]===true && <div style={{color:AMEX_GOLD,fontSize:22}}>✓</div>}
+                {judgeVotes[i]===false && <div style={{color:'#FF3B30',fontSize:20}}>✕</div>}
+              </div>
+              {judgeVotes[i]===null && (
+                <div style={{display:'flex',gap:10}}>
+                  <Btn onClick={() => setJudgeVotes(v => { const n=[...v]; n[i]=true; return n; })} color={AMEX_GOLD} textColor={AMEX_DARK} small>✓ Approve</Btn>
+                  <Btn onClick={() => setJudgeVotes(v => { const n=[...v]; n[i]=false; return n; })} outline color='#FF3B30' textColor='#FF3B30' small>✕ Reject</Btn>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Playing Partners */}
+      <div style={{margin:'0 20px'}}>
+        <div style={{color:'rgba(255,255,255,0.4)',fontSize:12,letterSpacing:1.5,textTransform:'uppercase',marginBottom:10}}>Playing Partners</div>
+        {partners.map((p,i) => (
+          <div key={i} style={{
+            background:'rgba(255,255,255,0.06)',borderRadius:16,padding:'14px 16px',
+            marginBottom:10,
+            border: partnerVotes[i] === true ? '1px solid rgba(52,199,89,0.4)'
+                  : partnerVotes[i] === false ? '1px solid rgba(255,59,48,0.4)'
+                  : '1px solid rgba(255,255,255,0.08)',
+            transition:'all 0.3s',
+          }}>
+            <div style={{display:'flex',alignItems:'center',gap:12,marginBottom: partnerVotes[i] !== null ? 0 : 10}}>
+              <div style={{
+                width:40,height:40,borderRadius:'50%',
+                background:`linear-gradient(135deg,${p.color},${p.color}99)`,
+                display:'flex',alignItems:'center',justifyContent:'center',
+                fontSize:16,
+              }}>{p.emoji}</div>
+              <div style={{flex:1}}>
+                <div style={{color:'#fff',fontSize:15,fontWeight:600}}>{p.name}</div>
+                <div style={{color:'rgba(255,255,255,0.4)',fontSize:12}}>{p.hdcp}</div>
+              </div>
+              {partnerVotes[i] === true && <div style={{color:'#34C759',fontSize:20}}>✓</div>}
+              {partnerVotes[i] === false && <div style={{color:'#FF3B30',fontSize:20}}>✕</div>}
+            </div>
+            {partnerVotes[i] === null && (
+              <div style={{display:'flex',gap:10}}>
+                <Btn
+                  onClick={() => setPartnerVotes(v => { const n=[...v]; n[i]=true; return n; })}
+                  color='#34C759' small>✓ Confirm</Btn>
+                <Btn
+                  onClick={() => setPartnerVotes(v => { const n=[...v]; n[i]=false; return n; })}
+                  outline color='#FF3B30' textColor='#FF3B30' small>✕ Deny</Btn>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Action */}
+      {(allVerified || anyRejected) && (
+        <div style={{margin:'16px 20px 0',animation:'slideUp 0.4s ease'}}>
+          {allVerified && (
+            <Btn onClick={onVerify} color={AMEX_GOLD} textColor={AMEX_DARK} style={{fontWeight:800,fontSize:18}}>
+              🏆 Award Jackpot & Reset
+            </Btn>
+          )}
+          {anyRejected && !allVerified && (
+            <Btn onClick={onReject} color='#FF3B30'>
+              ✕ Dispute & Return to Review
+            </Btn>
+          )}
+        </div>
+      )}
+      {!allVerified && !anyRejected && (
+        <div style={{margin:'16px 20px 0',color:'rgba(255,255,255,0.3)',fontSize:13,textAlign:'center'}}>
+          Awaiting all verifications…
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── 7. JACKPOT AWARDED ────────────────────────────────────
+function JackpotScreen({ amount, hole, onDone }) {
+  return (
+    <div style={{
+      height:'100%',
+      background:`linear-gradient(160deg, ${AMEX_DARK} 0%, ${AMEX_BLUE} 50%, ${AMEX_GOLD}44 100%)`,
+      display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+      padding:28, animation:'fadeIn 0.5s ease', textAlign:'center', position:'relative',
+    }}>
+      <AmexHeader jackpot={undefined}/>
+      <div style={{fontSize:64,marginBottom:16,animation:'starBurst 0.6s ease both'}}>🏆</div>
+      <div style={{
+        color:AMEX_GOLD,fontSize:13,letterSpacing:3,textTransform:'uppercase',
+        marginBottom:8,fontWeight:600,
+      }}>Verified & Awarded</div>
+      <div style={{color:'#fff',fontSize:32,fontWeight:900,marginBottom:4}}>JACKPOT WON!</div>
+      <div style={{color:'rgba(255,255,255,0.6)',fontSize:16,marginBottom:24}}>
+        {hole.name} · {hole.course}
+      </div>
+      <div style={{
+        fontSize:64,fontWeight:900,
+        background:`linear-gradient(90deg,${AMEX_GOLD},#fff,${AMEX_GOLD})`,
+        backgroundSize:'200% auto',
+        WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',
+        animation:'shimmer 2s linear infinite',
+        marginBottom:8,
+      }}>{formatJackpot(amount)}</div>
+      <div style={{color:'rgba(255,255,255,0.4)',fontSize:14,marginBottom:40}}>
+        Jackpot has been reset to $0
+      </div>
+      <Btn onClick={onDone} color={AMEX_GOLD} textColor={AMEX_DARK} style={{fontWeight:800}}>
+        Back to Home
+      </Btn>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// ROOT APP
+// ═══════════════════════════════════════════════════════════
+const SAMPLE_HOLE = {
+  name: 'The Island Green',
+  number: 7,
+  yards: 162,
+  course: 'Pebble Beach Golf Links',
+};
+const SAMPLE_PARTNERS = [
+  { name: 'Alex Rivera', hdcp: 'Handicap 8', emoji: '🏌️', color: '#5856D6' },
+  { name: 'Sam Chen', hdcp: 'Handicap 14', emoji: '⛳️', color: '#FF9500' },
+];
+
+function App() {
+  // ── T&C gate ──────────────────────────────────────────
+  const [accepted, setAccepted] = useState(() => !!localStorage.getItem('amexace_accepted'));
+
+  // ── State ─────────────────────────────────────────────
+  const [screen, setScreen] = useState('home');
+  const [jackpot, setJackpot] = useState(() => {
+    const s = localStorage.getItem('amexace_jackpot');
+    const v = s ? parseInt(s) : 284750;
+    return v >= 100000 ? v : 284750; // always show a compelling demo jackpot
+  });
+  const [annualPaid, setAnnualPaid] = useState(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem('amexace_annual') || '{}');
+      const thisYear = new Date().getFullYear();
+      return d.year === thisYear ? d.paid : 0;
+    } catch { return 0; }
+  });
+  const [pausedHoles, setPausedHoles] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('amexace_paused') || '[]'); } catch { return []; }
+  });
+  const [vibrating, setVibrating] = useState(false);
+  const [recentAces, setRecentAces] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('amexace_aces') || '[]'); } catch { return []; }
+  });
+  const deviceRef = useRef(null);
+  const wonAmount = useRef(0);
+  const yearLimitReached = annualPaid >= ANNUAL_LIMIT;
+
+  // persist jackpot
+  useEffect(() => { localStorage.setItem('amexace_jackpot', jackpot); }, [jackpot]);
+
+  // persist annual paid
+  useEffect(() => {
+    localStorage.setItem('amexace_annual', JSON.stringify({ year: new Date().getFullYear(), paid: annualPaid }));
+  }, [annualPaid]);
+
+  // persist paused holes
+  useEffect(() => { localStorage.setItem('amexace_paused', JSON.stringify(pausedHoles)); }, [pausedHoles]);
+
+  const handleAccept = () => {
+    localStorage.setItem('amexace_accepted', '1');
+    DB.log('onboarding_complete', { cardMember: 'JORDAN SMITH' });
+    setAccepted(true);
+  };
+
+  const simulateArrival = () => {
+    // Log GPS ping
+    DB.log('location_ping', { lat: 36.5684, lng: -121.9486, course: SAMPLE_HOLE.course });
+    DB.log('round_started', { course: SAMPLE_HOLE.course, holeNumber: SAMPLE_HOLE.number, yards: SAMPLE_HOLE.yards, par: 3 });
+    DB.log('playing_partners_seen', { partners: SAMPLE_PARTNERS.map(p => p.name) });
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    setVibrating(true);
+    setTimeout(() => setVibrating(false), 600);
+    if (deviceRef.current) {
+      deviceRef.current.classList.add('vibrating');
+      setTimeout(() => deviceRef.current?.classList.remove('vibrating'), 500);
+    }
+    setScreen('arrival');
+  };
+
+  const isHolePaused = (course, holeNum) => {
+    const now = new Date();
+    return pausedHoles.some(p => {
+      if (p.course !== course || p.hole !== holeNum) return false;
+      const resumeDate = new Date(p.resumeDate);
+      return now < resumeDate;
+    });
+  };
+
+  const handleVerified = () => {
+    const prize = jackpot;
+    wonAmount.current = prize;
+
+    // Pause this hole for 6 months
+    const resumeDate = new Date();
+    resumeDate.setMonth(resumeDate.getMonth() + HOLE_PAUSE_MONTHS);
+    setPausedHoles(prev => [
+      ...prev.filter(p => !(p.course === SAMPLE_HOLE.course && p.hole === SAMPLE_HOLE.number)),
+      { course: SAMPLE_HOLE.course, hole: SAMPLE_HOLE.number, resumeDate: resumeDate.toISOString() }
+    ]);
+
+    // Update annual paid total
+    const newAnnualPaid = annualPaid + prize;
+    setAnnualPaid(newAnnualPaid);
+
+    const newAce = {
+      course: SAMPLE_HOLE.course,
+      hole: SAMPLE_HOLE.number,
+      date: new Date().toLocaleDateString('en-US', {month:'short',day:'numeric'}),
+      status: 'Verified',
+      verified: true,
+    };
+    setRecentAces(prev => {
+      const updated = [newAce, ...prev].slice(0, 5);
+      localStorage.setItem('amexace_aces', JSON.stringify(updated));
+      return updated;
+    });
+    DB.log('ace_verified', { course: SAMPLE_HOLE.course, hole: SAMPLE_HOLE.number, prize, annualTotalAfter: newAnnualPaid });
+    setJackpot(newAnnualPaid >= ANNUAL_LIMIT ? 0 : 284750); // reset to fresh demo jackpot
+    setScreen(newAnnualPaid >= ANNUAL_LIMIT ? 'yearlimit' : 'jackpot');
+  };
+
+  const handleAceRecorded = () => {
+    DB.log('ace_recorded', { course: SAMPLE_HOLE.course, hole: SAMPLE_HOLE.number });
+    const newAce = {
+      course: SAMPLE_HOLE.course,
+      hole: SAMPLE_HOLE.number,
+      date: new Date().toLocaleDateString('en-US', {month:'short',day:'numeric'}),
+      status: 'Under Review',
+      verified: false,
+    };
+    setRecentAces(prev => {
+      const updated = [newAce, ...prev].slice(0, 5);
+      localStorage.setItem('amexace_aces', JSON.stringify(updated));
+      return updated;
+    });
+    setScreen('ace');
+  };
+
+  // ── T&C gate ──────────────────────────────────────────
+  if (!accepted) {
+    return (
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',minHeight:'100vh',gap:20}}>
+        <div style={{color:'rgba(255,255,255,0.3)',fontSize:12,letterSpacing:2,textTransform:'uppercase'}}>AmexAce — Project ACE</div>
+        <IOSDevice dark width={393} height={852}>
+          <TandCScreen onAccept={handleAccept}/>
+        </IOSDevice>
+      </div>
+    );
+  }
+
+  const holePaused = isHolePaused(SAMPLE_HOLE.course, SAMPLE_HOLE.number);
+
+  const screenMap = {
+    home: <HomeScreen jackpot={jackpot} annualPaid={annualPaid} yearLimitReached={yearLimitReached} pausedHoles={pausedHoles} onSimulateArrival={simulateArrival} recentAces={recentAces} onTerms={() => setScreen('terms')}/>,
+    terms: <TandCScreen onAccept={() => setScreen('home')}/>,
+    arrival: <ArrivalScreen hole={SAMPLE_HOLE} vibrating={vibrating}
+      holePaused={holePaused} yearLimitReached={yearLimitReached}
+      onRecord={() => setScreen('recording')}
+      onDismiss={() => setScreen('home')}/>,
+    recording: <RecordingScreen hole={SAMPLE_HOLE}
+      onAce={handleAceRecorded}
+      onNoAce={() => setScreen('nearmiss')}/>,
+    nearmiss: <NearMissScreen hole={SAMPLE_HOLE}
+      onUpload={() => setScreen('home')}
+      onSkip={() => setScreen('home')}/>,
+    ace: <AceScreen hole={SAMPLE_HOLE} onContinue={() => setScreen('share')}/>,
+    share: <ShareScreen hole={SAMPLE_HOLE} onDone={() => setScreen('review')}/>,
+    review: <ReviewScreen hole={SAMPLE_HOLE} partners={SAMPLE_PARTNERS} jackpot={jackpot}
+      onVerify={handleVerified}
+      onReject={() => setScreen('review')}/>,
+    jackpot: <JackpotScreen amount={wonAmount.current} hole={SAMPLE_HOLE}
+      onDone={() => setScreen('home')}/>,
+    yearlimit: <YearLimitScreen
+      onSetReminder={() => {}}
+      onContinue={() => setScreen('nearmiss')}/>,
+  };
+
+  // Bottom nav
+  const navItems = [
+    { id:'home', label:'Home', icon:'🏠' },
+    { id:'review', label:'Review', icon:'🛡️' },
+  ];
+
+  return (
+    <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',minHeight:'100vh',gap:20}}>
+      {/* Stage label */}
+      <div style={{color:'rgba(255,255,255,0.3)',fontSize:12,letterSpacing:2,textTransform:'uppercase'}}>
+        AmexAce — Interactive Prototype
+      </div>
+
+      {/* Flow breadcrumb */}
+      <div style={{display:'flex',gap:6,alignItems:'center'}}>
+        {['home','terms','arrival','recording','nearmiss','ace','share','review','jackpot','yearlimit'].map((s,i,arr) => (
+          <React.Fragment key={s}>
+            <div
+              onClick={() => setScreen(s)}
+              style={{
+                padding:'4px 10px',borderRadius:20,fontSize:11,cursor:'pointer',
+                background: screen===s ? AMEX_BLUE : 'rgba(255,255,255,0.08)',
+                color: screen===s ? '#fff' : 'rgba(255,255,255,0.3)',
+                fontWeight: screen===s ? 700 : 400,
+                transition:'all 0.2s',
+              }}
+            >{s}</div>
+            {i < arr.length-1 && <div style={{color:'rgba(255,255,255,0.15)',fontSize:10}}>›</div>}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div ref={deviceRef}>
+        <IOSDevice dark width={393} height={852}>
+          {screenMap[screen]}
+        </IOSDevice>
+      </div>
+
+      <div style={{color:'rgba(255,255,255,0.2)',fontSize:11,textAlign:'center',maxWidth:400}}>
+        Use the breadcrumb above to jump between screens, or tap through the flow naturally.
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<div id="root"></div>
+</body>
+</html>
